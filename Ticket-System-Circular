@@ -1,0 +1,99 @@
+CIRCULAR LINKED LIST:
+class Ticket {
+ int ticketId;
+ String customerName;
+ String issue;
+ int priority;
+ Ticket next;
+ Ticket(int id, String name, String issue, int priority) {
+ this.ticketId = id;
+ this.customerName = name;
+ this.issue = issue;
+ this.priority = priority;
+ }
+}
+public class TicketQueueCLL {
+ Ticket tail;
+ void addTicket(int id, String name, String issue, int priority) {
+ Ticket newTicket = new Ticket(id, name, issue, priority);
+ if (tail == null) {
+ tail = newTicket;
+ tail.next = tail;
+ return;
+ }
+ Ticket head = tail.next;
+ if (priority > head.priority) {
+ newTicket.next = head;
+ tail.next = newTicket;
+ return;
+ }
+ Ticket temp = head;
+ while (temp.next != head && temp.next.priority >= priority) {
+ temp = temp.next;
+ }
+ newTicket.next = temp.next;
+ temp.next = newTicket;
+ if (temp == tail) tail = newTicket;
+ }
+ void resolveTicket() {
+ if (tail == null) return;
+ System.out.println("Resolved Ticket ID: " + tail.next.ticketId);
+ if (tail.next == tail) {
+ tail = null;
+ } else {
+ tail.next = tail.next.next;
+ }
+ }
+ void cancelTicket(int id) {
+ if (tail == null) return;
+ Ticket curr = tail.next, prev = tail;
+ do {
+ if (curr.ticketId == id) {
+ if (curr == tail && curr.next == tail) {
+ tail = null;
+ } else {
+ prev.next = curr.next;
+ if (curr == tail) tail = prev;
+ }
+ return;
+ }
+ prev = curr;
+ curr = curr.next;
+ } while (curr != tail.next);
+ }
+ void findTicket(int id) {
+ if (tail == null) return;
+ Ticket temp = tail.next;
+ int pos = 1;
+ do {
+ if (temp.ticketId == id) {
+ System.out.println("Ticket " + id + " at position " + pos);
+ return;
+ }
+ temp = temp.next;
+ pos++;
+ } while (temp != tail.next);
+ System.out.println("Ticket not found");
+ }
+ void listTickets() {
+ if (tail == null) return;
+ Ticket temp = tail.next;
+ do {
+ System.out.println(temp.ticketId + " | " +
+ temp.customerName + " | Priority: " + temp.priority);
+ temp = temp.next;
+ } while (temp != tail.next);
+ }
+ public static void main(String[] args) {
+ TicketQueueCLL queue = new TicketQueueCLL();
+ queue.addTicket(301, "Karthik", "Email issue", 1);
+ queue.addTicket(302, "Priya", "Server down", 3);
+ queue.addTicket(303, "Vijay", "App slow", 2);
+ queue.listTickets();
+ queue.resolveTicket();
+ queue.listTickets();
+ queue.cancelTicket(301);
+ queue.listTickets();
+ queue.findTicket(302);
+ }
+}
